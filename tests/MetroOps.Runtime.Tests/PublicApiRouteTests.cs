@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using MetroOps.Contracts;
 using MetroOps.PublicApi;
 using MetroOps.ServiceDefaults;
 using Microsoft.AspNetCore.Builder;
@@ -20,7 +21,7 @@ public sealed class PublicApiRouteTests
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
         builder.Services.AddHttpClient("domain")
-            .ConfigurePrimaryHttpMessageHandler(() => new AnalyticsHandler((request, _) =>
+            .ConfigurePrimaryHttpMessageHandler(() => new TestHandler((request, _) =>
             {
                 forwarded++;
                 Assert.Equal("analytics", request.RequestUri?.Host);
@@ -48,7 +49,85 @@ public sealed class PublicApiRouteTests
         Assert.Equal(12, result.GetProperty("count").GetInt32());
     }
 
-    private sealed class AnalyticsHandler(
+    [Fact]
+    public async Task JourneysRouteForwardsRequestToPlannerAndReturnsItsResponse()
+    {
+        var forwarded = 0;
+        var departureTime = new DateTimeOffset(2026, 1, 1, 12, 30, 0, TimeSpan.Zero);
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseTestServer();
+        builder.Services.AddHttpClient("domain")
+            .ConfigurePrimaryHttpMessageHandler(() => new TestHandler(async (request, _) =>
+            {
+                forwarded++;
+                Assert.Equal(HttpMethod.Post, request.Method);
+                Assert.Equal("planner", request.RequestUri?.Host);
+                Assert.Equal("/journeys", request.RequestUri?.AbsolutePath);
+
+                var body = await request.Content!.ReadFromJsonAsync<JourneyRequest>();
+                Assert.Equal(new JourneyRequest("Central Station", "Airport", true, departureTime), body);
+
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(
+                        """{"scenarioId":"scenario-1","generation":1,"version":2,"asOf":"2026-01-01T12:30:00Z","request":{"origin":"Central Station","destination":"Airport","accessible":true,"departureTime":"2026-01-01T12:30:00+00:00"},"options":[]}""",
+                        Encoding.UTF8,
+                        "application/json")
+                };
+            }));
+        builder.Services.AddSingleton<ServiceClients>();
+        await using var app = builder.Build();
+        PublicApiRoutes.Map(app);
+        await app.StartAsync();
+        using var client = app.GetTestClient();
+
+        using var response = await client.PostAsJsonAsync(
+            "/api/journeys",
+            new JourneyRequest("Central Station", "Airport", true, departureTime));
+        var result = await response.Content.ReadFromJsonAsync<JsonElement>();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(1, forwarded);
+        Assert.Equal("scenario-1", result.GetProperty("scenarioId").GetString());
+        Assert.Equal("Airport", result.GetProperty("request").GetProperty("destination").GetString());
+    }
+
+    [Fact]
+    public async Task StationArrivalsRouteEscapesStationIdAndReturnsItsResponse()
+    {
+        var forwarded = 0;
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseTestServer();
+        builder.Services.AddHttpClient("domain")
+            .ConfigurePrimaryHttpMessageHandler(() => new TestHandler((request, _) =>
+            {
+                forwarded++;
+                Assert.Equal(HttpMethod.Get, request.Method);
+                Assert.Equal("information", request.RequestUri?.Host);
+                Assert.Equal("/stations/Central%20Station/arrivals", request.RequestUri?.AbsolutePath);
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(
+                        """{"stationId":"central","scenarioId":"scenario-1","generation":1,"asOf":"2026-01-01T12:30:00Z","updatedAt":"2026-01-01T12:30:00Z","stale":false,"arrivals":[],"restrictions":[]}""",
+                        Encoding.UTF8,
+                        "application/json")
+                });
+            }));
+        builder.Services.AddSingleton<ServiceClients>();
+        await using var app = builder.Build();
+        PublicApiRoutes.Map(app);
+        await app.StartAsync();
+        using var client = app.GetTestClient();
+
+        using var response = await client.GetAsync("/api/stations/Central%20Station/arrivals");
+        var result = await response.Content.ReadFromJsonAsync<JsonElement>();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(1, forwarded);
+        Assert.Equal("central", result.GetProperty("stationId").GetString());
+    }
+
+    private sealed class TestHandler(
         Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> send) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
