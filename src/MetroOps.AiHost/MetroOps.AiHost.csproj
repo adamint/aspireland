@@ -3,7 +3,7 @@
     <ProjectReference Include="../MetroOps.Contracts/MetroOps.Contracts.csproj" />
     <PackageReference Include="Aspire.Azure.AI.Extensions.OpenAI" Version="17.0.1-preview.1.26602.2" />
     <PackageReference Include="Azure.Identity" Version="1.21.0" />
-    <PackageReference Include="Microsoft.Extensions.ServiceDiscovery" Version="10.11.1" />
+    <PackageReference Include="Microsoft.Extensions.ServiceDiscovery" Version="11.0.1" />
     <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
     <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
     <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
