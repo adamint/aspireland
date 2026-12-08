@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using MetroOps.Contracts;
+using MetroOps.PassengerApi;
 using MetroOps.PublicApi;
 using MetroOps.ServiceDefaults;
 using Microsoft.AspNetCore.Builder;
@@ -14,6 +15,52 @@ namespace MetroOps.Runtime.Tests;
 
 public sealed class PublicApiRouteTests
 {
+    [Fact]
+    public async Task PassengerWorldRouteForwardsToInformationAndReturnsItsSnapshot()
+    {
+        var forwarded = 0;
+        var expected = new WorldSnapshot(
+            new WorldState
+            {
+                ScenarioId = "scenario-1",
+                Generation = 3,
+                Version = 8,
+                Paused = true
+            },
+            new NetworkDefinition([], [], []),
+            Stale: true,
+            Warning: "Live projections are stale.");
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseTestServer();
+        builder.Services.AddHttpClient("domain")
+            .ConfigurePrimaryHttpMessageHandler(() => new TestHandler((request, _) =>
+            {
+                forwarded++;
+                Assert.Equal(HttpMethod.Get, request.Method);
+                Assert.Equal("information", request.RequestUri?.Host);
+                Assert.Equal("/world", request.RequestUri?.AbsolutePath);
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = JsonContent.Create(expected, options: Wire.Json)
+                });
+            }));
+        builder.Services.AddSingleton<ServiceClients>();
+        await using var app = builder.Build();
+        PassengerRoutes.Map(app);
+        await app.StartAsync();
+        using var client = app.GetTestClient();
+
+        using var response = await client.GetAsync("/api/world");
+        var result = await response.Content.ReadFromJsonAsync<WorldSnapshot>(Wire.Json);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(1, forwarded);
+        Assert.NotNull(result);
+        Assert.Equal(
+            JsonSerializer.Serialize(expected, Wire.Json),
+            JsonSerializer.Serialize(result, Wire.Json));
+    }
+
     [Fact]
     public async Task AnalyticsRouteForwardsToAnalyticsServiceAndReturnsItsResponse()
     {
