@@ -123,6 +123,22 @@ public sealed class AiBoundaryTests
     }
 
     [Fact]
+    public async Task TranscriptionRejectsAudioLongerThanSixtySecondsBeforeForwarding()
+    {
+        await using var app = await AiApp();
+        using var client = app.GetTestClient();
+        using var form = new MultipartFormDataContent();
+        var content = new ByteArrayContent(AudioDurationFixtures.Wave(61));
+        content.Headers.ContentType = new("audio/wav");
+        form.Add(content, "file", "audio.wav");
+
+        using var response = await client.PostAsync("/passenger/transcribe", form);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("no longer than 60 seconds", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task OperatorGatewayAuthenticatesBeforeForwardingAndRetainsTypedProposal()
     {
         var forwarded = 0;
