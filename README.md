@@ -1,5 +1,7 @@
 # Aspireland MetroOps
 
+[![CI](https://github.com/adamint/aspireland/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/adamint/aspireland/actions/workflows/ci.yml)
+
 A fictional metro you can operate, disrupt, and ask about. Twelve train workers
 share a live world with passenger queues, crowded platforms, station equipment,
 and demand from a synthetic city and airport. The passenger site plans journeys;
