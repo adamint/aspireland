@@ -1,11 +1,12 @@
 using System.Text.Json;
+using Microsoft.Extensions.Configuration;
 using MetroOps.Contracts;
 using MetroOps.Domain;
 using Npgsql;
 
 namespace MetroOps.Simulation.Persistence;
 
-public sealed class WorldStore(NpgsqlDataSource dataSource)
+public sealed class WorldStore(NpgsqlDataSource dataSource, IConfiguration? configuration = null)
 {
     private const int CheckpointHistoryLimit = 250;
     private const int EventHistoryLimit = 10_000;
@@ -34,7 +35,11 @@ public sealed class WorldStore(NpgsqlDataSource dataSource)
                 SELECT FROM pg_attribute
                 WHERE attrelid='metro_outbox'::regclass AND attname='slot' AND NOT attisdropped);
             """, connection, transaction);
-        command.Parameters.AddWithValue("state", JsonSerializer.Serialize(Kernel.Create(), Wire.Json));
+        command.Parameters.AddWithValue("state", JsonSerializer.Serialize(
+            Kernel.Create(
+                configuration?.GetValue<long?>("MetroOps:Seed") ?? 20261117,
+                trainCount: configuration?.GetValue<int?>("MetroOps:TrainCount")),
+            Wire.Json));
         if ((bool)(await command.ExecuteScalarAsync(ct))!)
         {
             // Legacy rows are snapshots, not events. Rebuild the slot from the checkpoint, not the queue.

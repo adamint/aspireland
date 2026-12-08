@@ -72,6 +72,23 @@ without resetting the scenario.
 `aspire stop --non-interactive` stops the instance, not its database volume.
 See [the runbook](docs/deploy.md#keep-the-world) before relying on a saved world.
 
+## Temporary talk AppHost
+
+The temporary [`talk/apphost.cs`](talk/apphost.cs) uses the same resource wiring
+as the main AppHost and selects a three-train, fixed-seed slice for the Try the
+loop demo. AI is off and the incident flow remains enabled. From the repository
+root, start it with:
+
+```sh
+aspire start --apphost talk/apphost.cs --launch-profile talk --non-interactive
+aspire wait operations-web --timeout 180 --non-interactive
+aspire wait passenger-web --timeout 180 --non-interactive
+```
+
+The talk slice uses ports 17481–17483 for the two web apps and passenger API.
+This second AppHost is temporary; when Aspire launch groups are available in a
+supported version, move the selection to the main AppHost and remove `talk/`.
+
 ## Try the loop
 
 1. Plan an accessible **Airport → Medical Center** journey on the passenger

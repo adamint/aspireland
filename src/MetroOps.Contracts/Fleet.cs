@@ -20,4 +20,20 @@ public static class Fleet
         new("reserve-ba", "", "west-junction", 0, 1, 150, "west-junction", ["Blue", "Amber"], Reserve: true),
         new("reserve-green", "", "southbank", 0, 1, 150, "southbank", ["Green"], Reserve: true)
     ]);
+
+    public static IReadOnlyList<FleetTrain> TrainsForCount(int count)
+    {
+        if (count is < 1 || count > Trains.Count)
+            throw new ArgumentOutOfRangeException(nameof(count), $"Train count must be between 1 and {Trains.Count}.");
+        if (count == Trains.Count) return Trains;
+
+        var firstPerLine = Trains.Where(train => !train.Reserve)
+            .GroupBy(train => train.Line, StringComparer.Ordinal)
+            .Select(group => group.First())
+            .ToArray();
+        return firstPerLine
+            .Concat(Trains.Where(train => !firstPerLine.Contains(train)))
+            .Take(count)
+            .ToArray();
+    }
 }

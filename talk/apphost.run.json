@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "talk": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": false,
+      "applicationUrl": "https://localhost:17480",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DOTNET_ENVIRONMENT": "Development",
+        "ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL": "https://localhost:17490",
+        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "https://localhost:17491",
+        "MetroOps__TalkSlice": "true",
+        "MetroOps__TrainCount": "3",
+        "MetroOps__Seed": "20261117",
+        "MetroOps__EnableAiOperations": "false",
+        "MetroOps__EnableIncidentFlow": "true",
+        "MetroOps__PostgresVolume": "aspireland-talk-metroops-postgres",
+        "MetroOps__StablePorts": "true",
+        "MetroOps__StablePortBase": "17481"
+      }
+    }
+  }
+}
