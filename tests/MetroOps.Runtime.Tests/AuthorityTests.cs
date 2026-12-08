@@ -98,6 +98,20 @@ public sealed class AuthorityTests
         Assert.True(ServiceKey.Matches(context, configuration, "AGENT_KEY", "X-Agent-Key"));
     }
 
+    [Theory]
+    [InlineData("service-test-kez")]
+    [InlineData("bad")]
+    public void IncorrectCredentialIsRejected(string suppliedKey)
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["SERVICE_KEY"] = "service-test-key" })
+            .Build();
+        var context = new DefaultHttpContext();
+        context.Request.Headers["X-Service-Key"] = suppliedKey;
+
+        Assert.False(ServiceKey.Matches(context, configuration, "SERVICE_KEY"));
+    }
+
     [Fact]
     public async Task RandomServiceAlertRequiresOperatorKeyAndPreservesGenerationFence()
     {
