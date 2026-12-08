@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "build:conference": "node conference/server.mjs --build",
     "start:conference": "node conference/server.mjs",
+    "lint": "biome lint --only=correctness/noUnusedImports --only=correctness/noUnusedVariables --only=correctness/noUnreachable --only=suspicious/noExplicitAny src conference",
     "test:conference": "node --test conference/server.node-test.mjs",
     "test": "vitest run",
     "preview": "vite preview"
@@ -19,11 +20,12 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@testing-library/react": "16.3.3",
     "@types/node": "24.10.1",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
-    "@testing-library/react": "16.3.3",
     "jsdom": "31.0.0",
     "typescript": "7.0.2",
     "vite": "8.3.7",
