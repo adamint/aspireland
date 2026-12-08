@@ -296,6 +296,20 @@ class AnalyticsTests(unittest.TestCase):
         self.assertEqual("unhealthy", health["status"])
         self.assertFalse(health["ready"])
 
+    def test_successful_refresh_reports_healthy_readiness(self) -> None:
+        poller = AnalyticsPoller("http://scenario")
+        with patch(
+            "python.analytics.service.urlopen",
+            return_value=FakeResponse(world_state()),
+        ):
+            self.assertTrue(poller.refresh())
+        health = poller.health_response()
+        self.assertEqual("healthy", health["status"])
+        self.assertTrue(health["ready"])
+        self.assertEqual("ready", health["upstream"])
+        self.assertIsNotNone(health["lastSuccessfulPollAt"])
+        self.assertIsNone(health["error"])
+
     def test_scenario_url_is_read_only_and_rejects_credentials(self) -> None:
         self.assertEqual(
             "http://scenario:8080/analytics-state",
