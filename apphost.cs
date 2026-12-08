@@ -1,11 +1,11 @@
-#:package Aspire.Hosting.AppHost@17.0.0
-#:package Aspire.Hosting.Dotnet@17.0.0
-#:package Aspire.Hosting.Foundry@17.0.0-preview.1.26567.5
-#:package Aspire.Hosting.JavaScript@17.0.0
-#:package Aspire.Hosting.PostgreSQL@17.0.0
-#:package Aspire.Hosting.Python@17.0.0
-#:package Aspire.Hosting.RabbitMQ@17.0.0
-#:package Aspire.Hosting.Redis@17.0.0
+#:package Aspire.Hosting.AppHost@17.0.1
+#:package Aspire.Hosting.Dotnet@17.0.1
+#:package Aspire.Hosting.Foundry@17.0.1-preview.1.26602.2
+#:package Aspire.Hosting.JavaScript@17.0.1
+#:package Aspire.Hosting.PostgreSQL@17.0.1
+#:package Aspire.Hosting.Python@17.0.1
+#:package Aspire.Hosting.RabbitMQ@17.0.1
+#:package Aspire.Hosting.Redis@17.0.1
 #:property AspireUseCliBundle=true
 #:property UserSecretsId=aspireland-metroops-local
 #:property TreatProjectReferencesAsResources=false
@@ -38,7 +38,7 @@ foreach (var name in Environment.GetEnvironmentVariables().Keys.Cast<string>())
 const string demoCommandClient = "demo-read";
 builder.Services.AddHttpClient(demoCommandClient, client => client.Timeout = TimeSpan.FromSeconds(5));
 
-#pragma warning disable ASPIRERESOURCETRAITS001 // Resource tags and display ordering are experimental in Aspire 17.0.0.
+#pragma warning disable ASPIRERESOURCETRAITS001 // Resource tags and display ordering are experimental in Aspire 17.0.1.
 
 const int riderOrder = 730;
 const int dispatchConsoleOrder = 720;
