@@ -308,6 +308,18 @@ class AnalyticsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "credentials"):
             scenario_state_url("http://user:secret@example.test")
 
+    def test_scenario_url_rejects_query(self) -> None:
+        with self.assertRaisesRegex(
+            ValueError, "SCENARIO_URL must not contain a query or fragment"
+        ):
+            scenario_state_url("http://example.test/base?key=value")
+
+    def test_scenario_url_rejects_fragment(self) -> None:
+        with self.assertRaisesRegex(
+            ValueError, "SCENARIO_URL must not contain a query or fragment"
+        ):
+            scenario_state_url("http://example.test/base#section")
+
 
 if __name__ == "__main__":
     unittest.main()
