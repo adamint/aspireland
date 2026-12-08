@@ -35,7 +35,7 @@ public static class MetroOpsAppHost
         const string demoCommandClient = "demo-read";
         builder.Services.AddHttpClient(demoCommandClient, client => client.Timeout = TimeSpan.FromSeconds(5));
 
-#pragma warning disable ASPIRERESOURCETRAITS001 // Resource tags and display ordering are experimental in Aspire 17.0.0.
+#pragma warning disable ASPIRERESOURCETRAITS001 // Resource tags and display ordering are experimental in Aspire 17.0.1.
 
         const int riderOrder = 730;
         const int dispatchConsoleOrder = 720;

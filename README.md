@@ -12,7 +12,7 @@ Train movement, outages, and journey times follow the simulation clock.
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) **10.0.404**
   (see [`global.json`](global.json)) and the standalone
-  [Aspire CLI](https://aspire.dev/get-started/install-cli/) **17.0.0**.
+  [Aspire CLI](https://aspire.dev/get-started/install-cli/) **17.0.1**.
 - Docker Engine or Docker Desktop, running. Aspire starts Postgres, RabbitMQ,
   and Redis for you.
 - [Node.js](https://nodejs.org/) **24 LTS** with npm, and
@@ -20,7 +20,7 @@ Train movement, outages, and journey times follow the simulation clock.
   **3.13** (`uv python install 3.13`).
 
 From the clone, use its physical path. Check that `aspire --version` reports
-17.0.0 before starting. By default, Aspire names the Postgres
+17.0.1 before starting. By default, Aspire names the Postgres
 volume from the AppHost path, so worktrees don't share it. To reuse the old
 default volume, set `MetroOps__PostgresVolume=aspireland-metroops-postgres`.
 Don't share an explicit volume name across running instances; `--isolated`
@@ -36,10 +36,10 @@ aspire wait passenger-web --timeout 180 --non-interactive
 aspire describe --non-interactive
 ```
 
-The AppHost and core integrations are pinned to GA 17.0.0. The optional
+The AppHost and core integrations are pinned to GA 17.0.1. The optional
 `Aspire.Hosting.Foundry` and
 `Aspire.Azure.AI.Extensions.OpenAI` integrations only ship as
-`17.0.0-preview.1.26567.5` in that release train; those two packages remain
+`17.0.1-preview.1.26602.2` in that release train; those two packages remain
 preview. Normal local starts use an existing Foundry deployment for text chat
 and don't provision Azure resources.
 
