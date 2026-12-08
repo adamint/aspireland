@@ -39,7 +39,7 @@ password before first start and keep it outside the checkout. The following
 initializes a new demo account's configuration; don't regenerate the file on
 restart or when pointing at an existing volume.
 
-Check that the standalone `aspire --version` reports 17.0.0 before starting.
+Check that the standalone `aspire --version` reports 17.0.1 before starting.
 
 ```sh
 cd -P .
@@ -219,7 +219,7 @@ use Ctrl+C. Don't delete the database volume.
 ### Upgrade to Aspire 17
 
 Schedule a maintenance window; don't restart a live talk. In the release clone,
-check that `aspire --version` reports 17.0.0.
+check that `aspire --version` reports 17.0.1.
 
 Stop the existing writers and back up the retained database as above. Stop
 only that AppHost, using its explicit `--apphost` path. Never run two graphs

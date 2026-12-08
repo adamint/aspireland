@@ -11,7 +11,7 @@ provisioning anything.
 Inspected on November 17, 2026. The graph below reflects the completed wiring
 cleanup; the original request trace predates those changes.
 
-The [AppHost](apphost.cs) now uses Aspire 17.0.0; the observations below
+The [AppHost](apphost.cs) now uses Aspire 17.0.1; the observations below
 also record earlier development work.
 Eight concrete deterministic executables own their routes and dependencies.
 The existing AI resource runs its own deployable project.
@@ -89,7 +89,7 @@ is a separate, later operation.
 
 `apphost.cs` and `apphost.run.json` now live together at the repository root.
 The single `aspire.config.json` selects that file and pins the Aspire SDK
-bundle to 17.0.0. The file-based AppHost references `Aspire.Hosting.AppHost`
+bundle to 17.0.1. The file-based AppHost references `Aspire.Hosting.AppHost`
 explicitly instead of using the obsolete `Aspire.AppHost.Sdk`.
 Resource paths are relative to the root; the resource names, user-secrets ID
 `aspireland-metroops-local` and named PostgreSQL volume are unchanged.
@@ -97,7 +97,7 @@ Launch profiles do not open a browser automatically.
 The NuGet source configuration and useful Aspire VS Code recommendation moved
 to the root too; the obsolete AppHost directory is gone.
 
-Check that `aspire --version` reports 17.0.0, then run
+Check that `aspire --version` reports 17.0.1, then run
 `aspire start --apphost apphost.cs --isolated --non-interactive` from the root.
 When several apps are running, stop this one with
 `aspire stop --apphost apphost.cs --non-interactive`, never `--all`.
@@ -193,7 +193,7 @@ limit on the long-running checkpoint rather than returning invented metrics.
 ## 5. Clients own connections; readiness checks dependencies
 
 The relevant service projects use `Aspire.Npgsql`, `Aspire.RabbitMQ.Client` and
-`Aspire.StackExchange.Redis` 17.0.0. Their supported DI registrations supply
+`Aspire.StackExchange.Redis` 17.0.1. Their supported DI registrations supply
 the data source, broker connection and Redis multiplexer, plus dependency health
 checks and operation telemetry. Direct package references and manual client
 construction were removed.
