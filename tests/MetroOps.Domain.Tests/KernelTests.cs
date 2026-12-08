@@ -48,6 +48,23 @@ public sealed class KernelTests
     }
 
     [Fact]
+    public void Create_can_use_a_small_multiline_fleet_and_fixed_seed()
+    {
+        var world = Kernel.Create(seed: 42, trainCount: 3);
+
+        Assert.Equal(42, world.Seed);
+        Assert.Equal(["blue-1", "amber-1", "green-1"], world.Trains.Select(train => train.Id));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(13)]
+    public void Create_rejects_train_counts_outside_the_authored_fleet(int trainCount)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => Kernel.Create(trainCount: trainCount));
+    }
+
+    [Fact]
     public void Create_starts_new_scenarios_at_city_peak_without_retiming_explicit_start_times()
     {
         var world = Kernel.Create();

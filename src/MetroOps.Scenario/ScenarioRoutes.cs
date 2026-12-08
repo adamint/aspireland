@@ -70,12 +70,14 @@ public static class ScenarioRoutes
             var fenced = request.ScenarioId is not null || request.Generation is not null;
             if (fenced && (string.IsNullOrWhiteSpace(request.ScenarioId) || request.Generation is null))
                 return Results.BadRequest(new { error = "Provide both the scenario ID and generation." });
-            var seed = request.Seed ?? System.Security.Cryptography.RandomNumberGenerator.GetInt32(1, int.MaxValue);
+            var seed = request.Seed ?? config.GetValue<long?>("MetroOps:Seed")
+                ?? System.Security.Cryptography.RandomNumberGenerator.GetInt32(1, int.MaxValue);
+            var trainCount = config.GetValue<int?>("MetroOps:TrainCount");
             var result = await store.Mutate<ScenarioResetResult?>(world =>
             {
                 if (fenced && (request.ScenarioId != world.ScenarioId || request.Generation != world.Generation))
                     return null;
-                var fresh = Kernel.Create(seed, request.Preset, request.StartTime);
+                var fresh = Kernel.Create(seed, request.Preset, request.StartTime, trainCount);
                 var nextGeneration = world.Generation + 1;
                 var version = world.Version;
                 Reset(world, fresh);

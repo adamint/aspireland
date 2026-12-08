@@ -1,0 +1,12 @@
+{
+  "appHost": {
+    "path": "apphost.cs"
+  },
+  "sdk": {
+    "version": "17.0.0",
+    "channel": "stable"
+  },
+  "configSource": {
+    "optOut": true
+  }
+}

@@ -8,7 +8,7 @@ namespace MetroOps.Domain;
 public static partial class Kernel
 {
     private const int HistoryLimit = 250;
-    public static WorldState Create(long seed = 20261117, string preset = "normal", DateTimeOffset? startTime = null)
+    public static WorldState Create(long seed = 20261117, string preset = "normal", DateTimeOffset? startTime = null, int? trainCount = null)
     {
         if (preset is not "normal" and not "rough")
         {
@@ -25,7 +25,7 @@ public static partial class Kernel
             Headways = Network.Definition.Lines.ToDictionary(line => line.Id, line => (double)line.HeadwaySeconds)
         };
 
-        foreach (var definition in Fleet.Trains) AddTrain(world, definition);
+        foreach (var definition in Fleet.TrainsForCount(trainCount ?? Fleet.Trains.Count)) AddTrain(world, definition);
 
         var description = startTime is null
             ? $"Tuesday peak ({preset}; 07:30 America/New_York)."
